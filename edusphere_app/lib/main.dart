@@ -17,6 +17,7 @@ import 'screens/ai_tutor_screen.dart';
 import 'screens/change_password_screen.dart';
 import 'screens/teacher_dashboard.dart';
 import 'screens/parent_dashboard.dart';
+import 'screens/course_details_screen.dart';
 
 void main() {
   runApp(const EdusphereApp());
@@ -52,6 +53,7 @@ class EdusphereApp extends StatelessWidget {
         '/change_password': (context) => const ChangePasswordScreen(),
         '/teacher_dashboard': (context) => const TeacherDashboard(),
         '/parent_dashboard': (context) => const ParentDashboard(),
+        '/course_details': (context) => CourseDetailsScreen(),
       },
     );
   }

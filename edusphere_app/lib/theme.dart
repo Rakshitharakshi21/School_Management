@@ -2,20 +2,20 @@ import 'package:flutter/material.dart';
 
 class EdusphereTheme {
   // Theme Colors
-  static const Color primary = Color(0xFF4F46E5); // Slate Indigo
-  static const Color secondary = Color(0xFF06B6D4); // Electric Cyan
+  static const Color primary = Color(0xFF5F33E1); // Vibrant Dribbble Purple
+  static const Color secondary = Color(0xFFFFB03A); // Accent Amber (e.g. star rating)
   static const Color accent = Color(0xFF8B5CF6); // Violet Accent
-  static const Color background = Color(0xFFF8FAFC); // Slate 50
+  static const Color background = Color(0xFFF9F9FF); // Soft Lavender tint
   static const Color cardColor = Colors.white;
-  static const Color textPrimary = Color(0xFF0F172A); // Slate 900
-  static const Color textSecondary = Color(0xFF475569); // Slate 600
-  static const Color border = Color(0xFFE2E8F0); // Slate 200
+  static const Color textPrimary = Color(0xFF1E1C2A); // Dark Slate
+  static const Color textSecondary = Color(0xFF7A798A); // Slate Grey
+  static const Color border = Color(0xFFEEECFA); // Soft Light Purple-grey Border
 
   // Dark Mode Colors
-  static const Color darkBackground = Color(0xFF0B0F19); // Midnight Blue
-  static const Color darkCardColor = Color(0xFF1E293B); // Slate 800
-  static const Color darkTextPrimary = Color(0xFFF8FAFC);
-  static const Color darkTextSecondary = Color(0xFF94A3B8);
+  static const Color darkBackground = Color(0xFF0F0E17); // Dark Midnight Purple
+  static const Color darkCardColor = Color(0xFF1B1A24); // Dark Violet Card
+  static const Color darkTextPrimary = Color(0xFFF3F1FA);
+  static const Color darkTextSecondary = Color(0xFF9A99A8);
 
   static ThemeData get lightTheme {
     return ThemeData(

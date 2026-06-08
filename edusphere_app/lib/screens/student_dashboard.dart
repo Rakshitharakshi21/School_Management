@@ -1,92 +1,207 @@
 import 'package:flutter/material.dart';
 import '../theme.dart';
-import '../widgets/drawer_menu.dart';
 import '../widgets/spec_overlay.dart';
 
-class StudentDashboard extends StatelessWidget {
+class StudentDashboard extends StatefulWidget {
   const StudentDashboard({super.key});
 
-  Widget _buildStatCard({
-    required String title,
-    required String value,
-    required IconData icon,
-    required Color color,
-  }) {
-    return Card(
-      elevation: 2,
-      shadowColor: Colors.black.withOpacity(0.05),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Row(
-          children: [
-            CircleAvatar(
-              backgroundColor: color.withOpacity(0.1),
-              radius: 20,
-              child: Icon(icon, color: color, size: 20),
-            ),
-            const SizedBox(width: 12),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  value,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: EdusphereTheme.textPrimary,
-                  ),
-                ),
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: EdusphereTheme.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-          ],
+  @override
+  State<StudentDashboard> createState() => _StudentDashboardState();
+}
+
+class _StudentDashboardState extends State<StudentDashboard> {
+  int _selectedCategoryIndex = 0;
+  int _selectedNavIndex = 0;
+
+  final List<String> _categories = [
+    'All Course',
+    'Design',
+    'Coding',
+    'Business',
+    '3d Modeling',
+  ];
+
+  Widget _buildCategoryChip(String title, int index) {
+    bool isSelected = _selectedCategoryIndex == index;
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          _selectedCategoryIndex = index;
+        });
+      },
+      child: Container(
+        margin: const EdgeInsets.only(right: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+        decoration: BoxDecoration(
+          color: isSelected ? EdusphereTheme.primary : Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: isSelected ? Colors.transparent : const Color(0xFFEEECFA),
+            width: 1.5,
+          ),
+        ),
+        child: Text(
+          title,
+          style: TextStyle(
+            color: isSelected ? Colors.white : EdusphereTheme.textSecondary,
+            fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
+            fontSize: 14,
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildMenuCard({
-    required BuildContext context,
+  Widget _buildCourseCard({
     required String title,
-    required IconData icon,
-    required Color color,
-    required String route,
+    required String lessons,
+    required String rating,
+    required String price,
+    required Color cardBg,
+    required String illustrationText,
+    required VoidCallback onTap,
   }) {
-    return Card(
-      elevation: 1,
-      child: InkWell(
-        onTap: () => Navigator.pushReplacementNamed(context, route),
-        borderRadius: BorderRadius.circular(16),
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 165,
+        margin: const EdgeInsets.only(right: 16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: const Color(0xFFF1EEFF), width: 1.5),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.02),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
         child: Padding(
-          padding: const EdgeInsets.all(16.0),
+          padding: const EdgeInsets.all(12.0),
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              CircleAvatar(
-                backgroundColor: color.withOpacity(0.1),
-                radius: 24,
-                child: Icon(icon, color: color, size: 28),
+              // Colored Card Top Illustration
+              Container(
+                height: 110,
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: cardBg.withOpacity(0.15),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Center(
+                  child: Text(
+                    illustrationText,
+                    style: TextStyle(
+                      color: cardBg,
+                      fontWeight: FontWeight.w900,
+                      fontSize: 28,
+                    ),
+                  ),
+                ),
               ),
               const SizedBox(height: 12),
+              // Rating & Lessons Row
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFF7EB),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.star, color: EdusphereTheme.secondary, size: 12),
+                        const SizedBox(width: 4),
+                        Text(
+                          rating,
+                          style: const TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFFD48300),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Text(
+                    lessons,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: EdusphereTheme.textSecondary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              // Course Title
               Text(
                 title,
-                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w800,
                   color: EdusphereTheme.textPrimary,
+                  height: 1.25,
                 ),
+              ),
+              const Spacer(),
+              // Price Tag
+              Row(
+                children: [
+                  Text(
+                    price,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w900,
+                      color: EdusphereTheme.primary,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    price,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      color: Color(0xFFC0BFF0),
+                      decoration: TextDecoration.lineThrough,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildMentorAvatar(String name, String role, IconData icon, Color color) {
+    return Padding(
+      padding: const EdgeInsets.only(right: 20.0),
+      child: Column(
+        children: [
+          CircleAvatar(
+            radius: 28,
+            backgroundColor: color.withOpacity(0.15),
+            child: Icon(icon, color: color, size: 28),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            name,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+              color: EdusphereTheme.textPrimary,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -96,245 +211,394 @@ class StudentDashboard extends StatelessWidget {
     return SpecOverlay(
       imageName: 'edusphere_student_dashboard.png',
       child: Scaffold(
-        appBar: AppBar(
-          title: const Text(
-            'Edusphere',
-            style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 0.5),
-          ),
-          actions: [
-            IconButton(
-              icon: const Badge(
-                label: Text('2'),
-                child: Icon(Icons.notifications_outlined),
-              ),
-              onPressed: () => Navigator.pushReplacementNamed(context, '/notices'),
-            ),
-            const SizedBox(width: 8),
-            IconButton(
-              icon: const CircleAvatar(
-                backgroundColor: EdusphereTheme.primary,
-                radius: 16,
-                child: Text(
-                  'JD',
-                  style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
-                ),
-              ),
-              onPressed: () => Navigator.pushReplacementNamed(context, '/profile'),
-            ),
-            const SizedBox(width: 12),
-          ],
-        ),
-        drawer: const DrawerMenu(currentRoute: '/student_dashboard'),
-        body: SingleChildScrollView(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Welcome Widget
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [EdusphereTheme.primary, EdusphereTheme.accent],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
+        backgroundColor: EdusphereTheme.background,
+        body: Stack(
+          children: [
+            SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Curved Purple Header Container
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.only(top: 64, left: 24, right: 24, bottom: 48),
+                    decoration: const BoxDecoration(
+                      color: EdusphereTheme.primary,
+                      borderRadius: BorderRadius.only(
+                        bottomLeft: Radius.circular(32),
+                        bottomRight: Radius.circular(32),
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Row(
+                              children: [
+                                CircleAvatar(
+                                  radius: 22,
+                                  backgroundColor: Colors.white.withOpacity(0.2),
+                                  child: const Icon(Icons.person, color: Colors.white, size: 24),
+                                ),
+                                const SizedBox(width: 12),
+                                const Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Hi Mondol,',
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                    Text(
+                                      'Let\'s Start Learning..',
+                                      style: TextStyle(
+                                        color: Colors.white70,
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                            Container(
+                              decoration: BoxDecoration(
+                                color: Colors.white.withOpacity(0.15),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: IconButton(
+                                icon: const Icon(Icons.grid_view_rounded, color: Colors.white),
+                                onPressed: () {},
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
-                  borderRadius: BorderRadius.circular(20),
-                  boxShadow: [
-                    BoxShadow(
-                      color: EdusphereTheme.primary.withOpacity(0.3),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Welcome Back, John!',
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
+
+                  // Search Bar Area (floating / overlapping)
+                  Transform.translate(
+                    offset: const Offset(0, -26),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Container(
+                              height: 54,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(16),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.04),
+                                    blurRadius: 10,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ],
+                              ),
+                              child: const TextField(
+                                decoration: InputDecoration(
+                                  hintText: 'Search for Course, Mentor...',
+                                  hintStyle: TextStyle(
+                                    color: EdusphereTheme.textSecondary,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                  prefixIcon: Icon(Icons.search, color: EdusphereTheme.textSecondary),
+                                  border: InputBorder.none,
+                                  enabledBorder: InputBorder.none,
+                                  focusedBorder: InputBorder.none,
+                                  contentPadding: EdgeInsets.symmetric(vertical: 16),
+                                  fillColor: Colors.transparent,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Container(
+                            height: 54,
+                            width: 54,
+                            decoration: BoxDecoration(
+                              color: EdusphereTheme.primary,
+                              borderRadius: BorderRadius.circular(16),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: EdusphereTheme.primary.withOpacity(0.3),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: const Icon(
+                              Icons.tune,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 6),
-                    const Text(
-                      'Grade 10-A • Academic Year 2026',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Colors.white70,
+                  ),
+
+                  // Categories Horizontal Scroll List
+                  Padding(
+                    padding: const EdgeInsets.only(left: 24.0, bottom: 20),
+                    child: SizedBox(
+                      height: 44,
+                      child: ListView.builder(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: _categories.length,
+                        itemBuilder: (context, index) {
+                          return _buildCategoryChip(_categories[index], index);
+                        },
                       ),
                     ),
-                    const Divider(color: Colors.white24, height: 24),
-                    Row(
+                  ),
+
+                  // Main Horizontal Course Grid
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                    child: SizedBox(
+                      height: 235,
+                      child: ListView(
+                        scrollDirection: Axis.horizontal,
+                        children: [
+                          _buildCourseCard(
+                            title: 'UI/UX Design Mastery',
+                            lessons: '32 Lesson',
+                            rating: '4.5',
+                            price: '\$150',
+                            cardBg: Colors.blueAccent,
+                            illustrationText: 'UI/UX',
+                            onTap: () {
+                              Navigator.pushNamed(context, '/course_details');
+                            },
+                          ),
+                          _buildCourseCard(
+                            title: 'Learn 3d Modeling',
+                            lessons: '32 Lesson',
+                            rating: '4.5',
+                            price: '\$150',
+                            cardBg: Colors.deepOrangeAccent,
+                            illustrationText: '3D',
+                            onTap: () {
+                              Navigator.pushNamed(context, '/course_details');
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 28),
+
+                  // Top Mentors section
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                    child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         const Text(
-                          'Class Teacher: Ms. Sarah Miller',
-                          style: TextStyle(color: Colors.white70, fontSize: 13),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.2),
-                            borderRadius: BorderRadius.circular(20),
+                          'Top Mentor',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            color: EdusphereTheme.textPrimary,
                           ),
+                        ),
+                        TextButton(
+                          onPressed: () {},
                           child: const Text(
-                            'Active Student',
-                            style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                            'See all',
+                            style: TextStyle(
+                              color: EdusphereTheme.primary,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                       ],
                     ),
+                  ),
+                  const SizedBox(height: 12),
+
+                  // Horizontal Mentors List
+                  Padding(
+                    padding: const EdgeInsets.only(left: 24.0),
+                    child: SizedBox(
+                      height: 96,
+                      child: ListView(
+                        scrollDirection: Axis.horizontal,
+                        children: [
+                          _buildMentorAvatar('Rasel vai', 'UI Expert', Icons.person_3_outlined, Colors.purple),
+                          _buildMentorAvatar('Arthur', 'Coding', Icons.person_2_outlined, Colors.indigo),
+                          _buildMentorAvatar('Mitchell', 'Analytics', Icons.person_4_outlined, Colors.teal),
+                          _buildMentorAvatar('Courtney', 'Business', Icons.person_outline, Colors.pink),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  // Recommended Course section
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 24.0),
+                    child: Text(
+                      'Recommended Course',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        color: EdusphereTheme.textPrimary,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+
+                  // Recommended Course Card
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                    child: Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: const Color(0xFFF1EEFF), width: 1.5),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            height: 72,
+                            width: 72,
+                            decoration: BoxDecoration(
+                              color: Colors.purple.withOpacity(0.1),
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: const Center(
+                              child: Text(
+                                'A',
+                                style: TextStyle(
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.w900,
+                                  color: Colors.purple,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 16),
+                          const Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Advanced Flutter State Management',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 15,
+                                    color: EdusphereTheme.textPrimary,
+                                  ),
+                                ),
+                                SizedBox(height: 4),
+                                Text(
+                                  '24 lessons • By Arthur',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: EdusphereTheme.textSecondary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          const Icon(
+                            Icons.arrow_forward_ios,
+                            size: 16,
+                            color: EdusphereTheme.textSecondary,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 120), // Padding to make sure list doesn't get cut by floating bar
+                ],
+              ),
+            ),
+
+            // Floating Capsule Bottom Navigation Bar
+            Positioned(
+              bottom: 24,
+              left: 24,
+              right: 24,
+              child: Container(
+                height: 72,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF2E2752), // Deep dark purple
+                  borderRadius: BorderRadius.circular(36),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.15),
+                      blurRadius: 20,
+                      offset: const Offset(0, 10),
+                    ),
                   ],
                 ),
-              ),
-              const SizedBox(height: 16),
-
-              // Stats Row
-              Row(
-                children: [
-                  Expanded(
-                    child: _buildStatCard(
-                      title: 'Attendance',
-                      value: '92.5%',
-                      icon: Icons.calendar_today_outlined,
-                      color: Colors.teal,
-                    ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                      _buildNavItem(0, Icons.home_rounded),
+                      _buildNavItem(1, Icons.bookmark_outline_rounded),
+                      _buildNavItem(2, Icons.play_circle_outline_rounded),
+                      _buildNavItem(3, Icons.notifications_none_rounded),
+                      _buildNavItem(4, Icons.person_outline_rounded),
+                    ],
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _buildStatCard(
-                      title: 'Average Grade',
-                      value: 'A (3.82)',
-                      icon: Icons.emoji_events_outlined,
-                      color: Colors.amber,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 24),
-
-              // Navigation Header
-              const Text(
-                'Quick Navigation',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: EdusphereTheme.textPrimary,
                 ),
               ),
-              const SizedBox(height: 12),
-
-              // Features Grid
-              GridView.count(
-                crossAxisCount: 3,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                childAspectRatio: 0.95,
-                mainAxisSpacing: 8,
-                crossAxisSpacing: 8,
-                children: [
-                  _buildMenuCard(
-                    context: context,
-                    title: 'My Classes',
-                    icon: Icons.class_outlined,
-                    color: Colors.blue,
-                    route: '/classes',
-                  ),
-                  _buildMenuCard(
-                    context: context,
-                    title: 'Assignments',
-                    icon: Icons.assignment_outlined,
-                    color: Colors.purple,
-                    route: '/assignments',
-                  ),
-                  _buildMenuCard(
-                    context: context,
-                    title: 'Attendance',
-                    icon: Icons.calendar_month_outlined,
-                    color: Colors.teal,
-                    route: '/attendance',
-                  ),
-                  _buildMenuCard(
-                    context: context,
-                    title: 'Fees & Billing',
-                    icon: Icons.account_balance_wallet_outlined,
-                    color: Colors.red,
-                    route: '/fees',
-                  ),
-                  _buildMenuCard(
-                    context: context,
-                    title: 'Timetable',
-                    icon: Icons.schedule_outlined,
-                    color: Colors.orange,
-                    route: '/timetable',
-                  ),
-                  _buildMenuCard(
-                    context: context,
-                    title: 'Academic Results',
-                    icon: Icons.assessment_outlined,
-                    color: Colors.indigo,
-                    route: '/results',
-                  ),
-                  _buildMenuCard(
-                    context: context,
-                    title: 'Transport Details',
-                    icon: Icons.directions_bus_outlined,
-                    color: Colors.cyan,
-                    route: '/transport',
-                  ),
-                  _buildMenuCard(
-                    context: context,
-                    title: 'Notices Board',
-                    icon: Icons.notifications_none_outlined,
-                    color: Colors.deepOrange,
-                    route: '/notices',
-                  ),
-                  _buildMenuCard(
-                    context: context,
-                    title: 'AI Tutor Chat',
-                    icon: Icons.psychology_outlined,
-                    color: Colors.green,
-                    route: '/ai_tutor',
-                  ),
-                ],
-              ),
-              const SizedBox(height: 24),
-
-              // Upcoming Event Card
-              const Text(
-                'Recent Notice',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: EdusphereTheme.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Card(
-                elevation: 1,
-                child: ListTile(
-                  leading: CircleAvatar(
-                    backgroundColor: Colors.amber.withOpacity(0.1),
-                    child: const Icon(Icons.info_outline, color: Colors.amber),
-                  ),
-                  title: const Text(
-                    'Annual Science Fair 2026 Registration',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  subtitle: const Text('Deadline: June 15th • Details in Notices'),
-                  trailing: const Icon(Icons.arrow_forward_ios, size: 14),
-                  onTap: () => Navigator.pushReplacementNamed(context, '/notices'),
-                ),
-              ),
-              const SizedBox(height: 32),
-            ],
-          ),
+            ),
+          ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildNavItem(int index, IconData icon) {
+    bool isSelected = _selectedNavIndex == index;
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          _selectedNavIndex = index;
+        });
+      },
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            icon,
+            color: isSelected ? Colors.white : const Color(0xFF8E88B0),
+            size: 28,
+          ),
+          if (isSelected) ...[
+            const SizedBox(height: 4),
+            Container(
+              width: 5,
+              height: 5,
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
