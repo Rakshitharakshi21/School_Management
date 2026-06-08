@@ -1,0 +1,5 @@
+# Ignore the large zip file
+edusphere_app.zip
+
+# Ignore local IDE settings
+.idea/
